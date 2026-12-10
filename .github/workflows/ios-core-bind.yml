@@ -1,6 +1,8 @@
 name: ios-core-bind
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   bind:
     runs-on: macos-15
@@ -24,3 +26,11 @@ jobs:
           name: ArmanCore-xcframework
           path: ArmanCore.xcframework
           if-no-files-found: error
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd $GITHUB_WORKSPACE
+          zip -r ArmanCore-xcframework.zip ArmanCore.xcframework
+          gh release delete ios-core --cleanup-tag --yes || true
+          gh release create ios-core ArmanCore-xcframework.zip --title "iOS core" --notes "gomobile bind -target=ios output"
