@@ -1,0 +1,26 @@
+name: ios-core-bind
+on:
+  workflow_dispatch:
+jobs:
+  bind:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+          cache: false
+      - name: Install gomobile
+        run: |
+          go install golang.org/x/mobile/cmd/gomobile@v0.0.0-20260908204917-8b95e45f8d3e
+          go install golang.org/x/mobile/cmd/gobind@v0.0.0-20260908204917-8b95e45f8d3e
+          gomobile init
+      - name: Bind iOS core
+        working-directory: core
+        run: |
+          gomobile bind -target=ios -iosversion=15.0 -o $GITHUB_WORKSPACE/ArmanCore.xcframework ./mobile
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArmanCore-xcframework
+          path: ArmanCore.xcframework
+          if-no-files-found: error
